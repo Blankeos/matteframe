@@ -2,5 +2,6 @@
 Package {
     name: "matteframe"
     version: "0.1.0"
+    toolchain: "0.0.20"
     entry: "matteframe.main"
 }
