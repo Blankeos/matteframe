@@ -1,0 +1,35 @@
+/// The three choices the app remembers, and the numbers they are saved as. 0 is always the default.
+namespace matteframe
+
+@derive(Copy, Eq, Show) pub enum Dim { Medium, Light, Off }
+
+@derive(Copy, Eq, Show)
+pub struct Prefs { shape: Shape, place: Place, dim: Dim }
+
+pub fn Shape.from_code(n: i64) -> Shape { if n == 1 { .Tall } else { .Wide } }
+pub fn Shape.code(s: Shape) -> i64 { if s == .Tall { 1 } else { 0 } }
+
+pub fn Place.from_code(n: i64) -> Place { if n == 1 { .Top } else if n == 2 { .Bottom } else { .Middle } }
+pub fn Place.code(p: Place) -> i64 {
+    match p {
+        .Middle => 0
+        .Top => 1
+        .Bottom => 2
+    }
+}
+
+pub fn Dim.from_code(n: i64) -> Dim { if n == 1 { .Light } else if n == 2 { .Off } else { .Medium } }
+pub fn Dim.code(d: Dim) -> i64 {
+    match d {
+        .Medium => 0
+        .Light => 1
+        .Off => 2
+    }
+}
+pub fn Dim.alpha(d: Dim) -> f64 {
+    match d {
+        .Medium => 0.5
+        .Light => 0.25
+        .Off => 0.0
+    }
+}
