@@ -1,10 +1,40 @@
 /// The app's life: what happens at launch, on a menu pick, on the hotkey and when screens change.
 namespace matteframe
 
+/// The object AppKit calls back. All state lives on the shared application and in the defaults.
+priv fn receiver(this: std.ffi.Ptr<u8>) -> Obj { Obj { raw: this.raw() } }
+
+priv fn toggle() needs { Kit } {
+    if is_shown() {
+        hide()
+    } else {
+        show()
+    }
+    refresh_icon()
+}
+
 @c_fn("matteframe_launched")
 pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
     provide { Kit } {
-        show()
+        let me = receiver(this)
+        install_menu(me)
+        toggle()
+    }
+}
+
+@c_fn("matteframe_menu_opening")
+pub fn menu_opening(this: std.ffi.Ptr<u8>, cmd: Sel, menu: Option<Obj>) {
+    provide { Kit } {
+        if menu is .Some(m) { fill_menu(m, receiver(this)) }
+    }
+}
+
+@c_fn("matteframe_picked")
+pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
+    provide { Kit } {
+        let .Some(it) = item else { return () }
+        let tag = Kit.tag(it)
+        if tag == TOGGLE { return toggle() }
     }
 }
 
@@ -15,6 +45,8 @@ pub fn run() -> bool needs { Kit } {
     let _ = Kit.set_policy(me, 1)
     let c = Kit.subclass(Kit.object(), c"MatteframeController", 0u64)
     let ok = Kit.add_action(c, Kit.sel(c"applicationDidFinishLaunching:"), Kit.launched_ptr(), c"v@:@")
+        && Kit.add_action(c, Kit.sel(c"picked:"), Kit.picked_ptr(), c"v@:@")
+        && Kit.add_action(c, Kit.sel(c"menuNeedsUpdate:"), Kit.menu_opening_ptr(), c"v@:@")
     if !ok { return false }
     Kit.register_class(c)
     Kit.set_delegate(me, Kit.new(c))

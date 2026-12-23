@@ -21,9 +21,13 @@ pub extern service Kit {
     // Classes
     @objc_class("NSApplication") fn application() -> Class
     @objc_class("NSColor") fn color() -> Class
+    @objc_class("NSImage") fn image() -> Class
+    @objc_class("NSMenu") fn menu() -> Class
+    @objc_class("NSMenuItem") fn menu_item() -> Class
     @objc_class("NSMutableArray") fn array() -> Class
     @objc_class("NSObject") fn object() -> Class
     @objc_class("NSScreen") fn screen() -> Class
+    @objc_class("NSStatusBar") fn status_bar() -> Class
     @objc_class("NSString") fn string() -> Class
     @objc_class("NSUserDefaults") fn defaults() -> Class
     @objc_class("NSWindow") fn window() -> Class
@@ -68,8 +72,27 @@ pub extern service Kit {
     @objc("orderFrontRegardless") fn order_front(w: Obj)
     @objc("orderOut:") fn order_out(w: Obj, sender: Option<Obj>)
 
+    // Menu bar
+    @objc("systemStatusBar") fn system_bar(c: Class) -> Obj
+    @objc("statusItemWithLength:") fn status_item(bar: Obj, length: f64) -> Obj
+    @objc("button") fn button(item: Obj) -> Option<Obj>
+    @objc("setImage:") fn set_image(o: Obj, image: Option<Obj>)
+    @objc("imageWithSystemSymbolName:accessibilityDescription:") fn symbol(c: Class, name: Obj, label: Obj) -> Option<Obj>
+    @objc("setMenu:") fn set_menu(item: Obj, menu: Obj)
+    @objc("setAutoenablesItems:") fn set_auto_enables(menu: Obj, on: bool)
+    @objc("removeAllItems") fn clear_menu(menu: Obj)
+    @objc("addItem:") fn add_item(menu: Obj, item: Obj)
+    @objc("separatorItem") fn separator(c: Class) -> Obj
+    @objc("initWithTitle:action:keyEquivalent:") fn init_item(item: Obj, title: Obj, action: Option<Sel>, key: Obj) -> Obj
+    @objc("setTarget:") fn set_target(item: Obj, target: Obj)
+    @objc("setTag:") fn set_tag(item: Obj, tag: i64)
+    @objc("tag") fn tag(item: Obj) -> i64
+    @objc("setState:") fn set_state(item: Obj, state: i64)
+
     // Our own callbacks, by address
     @c_symbol("matteframe_launched") fn launched_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
+    @c_symbol("matteframe_picked") fn picked_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
+    @c_symbol("matteframe_menu_opening") fn menu_opening_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
 }
 
 /// `s` as an autoreleased `NSString`.

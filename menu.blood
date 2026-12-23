@@ -1,0 +1,43 @@
+/// The menu bar item. The menu is rebuilt each time it opens, so it always tells the truth.
+namespace matteframe
+
+pub const TOGGLE: i64 = 1
+
+priv fn item_key() -> Sel needs { Kit } { Kit.sel(c"matteframeStatusItem") }
+
+pub fn install_menu(controller: Obj) needs { Kit } {
+    let menu = Kit.new(Kit.menu())
+    Kit.set_auto_enables(menu, false)
+    Kit.set_delegate(menu, controller)
+    let item = Kit.status_item(Kit.system_bar(Kit.status_bar()), -2.0)
+    Kit.set_menu(item, menu)
+    keep(app(), item_key(), .Some(item))
+    Kit.release(menu)
+}
+
+pub fn set_icon(name: str) needs { Kit } {
+    let .Some(item) = Kit.attached(app(), item_key()) else { return () }
+    let .Some(button) = Kit.button(item) else { return () }
+    Kit.set_image(button, Kit.symbol(Kit.image(), text(name), text("Matteframe")))
+}
+
+pub fn refresh_icon() needs { Kit } { set_icon(if is_shown() { "rectangle.inset.filled" } else { "rectangle" }) }
+
+priv fn add(menu: Obj, controller: Obj, title: str, tag: i64, on: bool) -> Obj needs { Kit } {
+    let item = Kit.autorelease(Kit.init_item(Kit.alloc(Kit.menu_item()), text(title), .Some(Kit.sel(c"picked:")), text("")))
+    Kit.set_target(item, controller)
+    Kit.set_tag(item, tag)
+    Kit.set_state(item, if on { 1 } else { 0 })
+    Kit.add_item(menu, item)
+    item
+}
+
+pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
+    Kit.clear_menu(menu)
+    let _ = add(menu, controller, if is_shown() { "Hide Frame" } else { "Show Frame" }, TOGGLE, false)
+
+    Kit.add_item(menu, Kit.separator(Kit.menu_item()))
+    let quit = Kit.autorelease(Kit.init_item(Kit.alloc(Kit.menu_item()), text("Quit Matteframe"), .Some(Kit.sel(c"terminate:")), text("q")))
+    Kit.set_target(quit, app())
+    Kit.add_item(menu, quit)
+}
