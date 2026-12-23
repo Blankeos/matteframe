@@ -42,6 +42,7 @@ Pretend part of the screen is another Mac's:
 ## Releasing
 
 1. Set `version` in `package.blood` and add a `## x.y.z` section to `CHANGELOG.md`. Commit and push.
-2. Run `scripts/release.sh`. The Release workflow tests, builds, publishes the GitHub release and updates `Casks/matteframe.rb` in `blankeos/homebrew-tap` from `scripts/cask.sh`.
+2. Run `scripts/release.sh`. The Release workflow tests, builds and publishes the GitHub release, then the Homebrew workflow writes `Casks/matteframe.rb` in `blankeos/homebrew-tap` from `scripts/cask.sh`.
+3. If the Release workflow fails because GitHub has no Mac runner free, run `scripts/publish.sh` from the tagged commit. The Homebrew workflow still runs by itself.
 
 The app is ad-hoc signed. Don't strip quarantine or tell people to turn off Gatekeeper.
