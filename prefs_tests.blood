@@ -1,9 +1,14 @@
 namespace matteframe
 
 test "saved choices survive a round trip" {
-    for s in [Shape.Wide, Shape.Tall] { assert Shape.from_code(s.code()) == s }
+    for s in shapes() { assert Shape.from_code(s.code()) == s }
     for p in [Place.Top, Place.Middle, Place.Bottom] { assert Place.from_code(p.code()) == p }
     for d in [Dim.Off, Dim.Light, Dim.Medium] { assert Dim.from_code(d.code()) == d }
+}
+
+test "shapes keep the codes already saved on people's Macs" {
+    assert Shape.from_code(0) == .Wide
+    assert Shape.from_code(1) == .Tall
 }
 
 test "missing or unknown values mean the defaults" {

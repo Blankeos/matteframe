@@ -7,8 +7,24 @@ namespace matteframe
 @derive(Copy, Eq, Show)
 pub struct Prefs { shape: Shape, place: Place, dim: Dim }
 
-pub fn Shape.from_code(n: i64) -> Shape { if n == 1 { .Tall } else { .Wide } }
-pub fn Shape.code(s: Shape) -> i64 { if s == .Tall { 1 } else { 0 } }
+/// Codes are saved on people's Macs, so a shape keeps its number for good.
+pub fn Shape.code(s: Shape) -> i64 {
+    match s {
+        .Wide => 0
+        .Tall => 1
+        .Ultrawide => 2
+        .Desktop => 3
+        .Classic => 4
+        .Square => 5
+        .Portrait => 6
+    }
+}
+pub fn Shape.from_code(n: i64) -> Shape {
+    for s in shapes() {
+        if s.code() == n { return s }
+    }
+    .Wide
+}
 
 pub fn Place.from_code(n: i64) -> Place { if n == 1 { .Top } else if n == 2 { .Bottom } else { .Middle } }
 pub fn Place.code(p: Place) -> i64 {
