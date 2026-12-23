@@ -7,9 +7,6 @@ on:
 permissions:
   contents: read
 
-env:
-  ZIP: Matteframe-aarch64-apple-darwin.zip
-
 jobs:
   release:
     runs-on: macos-26
@@ -17,56 +14,20 @@ jobs:
     permissions:
       contents: write
     outputs:
-      version: ${{ steps.build.outputs.version }}
-      sha256: ${{ steps.build.outputs.sha256 }}
+      published: ${{ steps.publish.outputs.published }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/install-blood
-      - run: blood test
-      - id: build
-        name: Build and pack
-        run: |
-          set -euo pipefail
-          scripts/package.sh
-          version=$(plutil -extract CFBundleShortVersionString raw build/Matteframe.app/Contents/Info.plist)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::$GITHUB_REF_NAME does not match version $version in package.blood"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "sha256=$(cut -d ' ' -f 1 "dist/$ZIP.sha256")" >> "$GITHUB_OUTPUT"
-      - name: Publish the GitHub release
+      - id: publish
+        run: scripts/publish.sh
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.build.outputs.version }}
-        run: |
-          set -euo pipefail
-          awk -v v="$VERSION" '/^## /{on=($2==v);next} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" "dist/$ZIP" "dist/$ZIP.sha256" \
-            --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
 
   homebrew:
     needs: release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
-        with:
-          repository: blankeos/homebrew-tap
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          path: tap
-      - name: Update the cask
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-          SHA256: ${{ needs.release.outputs.sha256 }}
-        run: |
-          set -euo pipefail
-          scripts/cask.sh "$VERSION" "$SHA256" > tap/Casks/matteframe.rb
-          cd tap
-          git add Casks/matteframe.rb
-          if git diff --cached --quiet; then echo "Already up to date."; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "matteframe $VERSION"
-          git push
+    if: needs.release.outputs.published == 'true'
+    uses: ./.github/workflows/homebrew.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
