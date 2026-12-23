@@ -18,6 +18,16 @@ Needs an Apple silicon Mac with macOS 15 or later.
 brew install --cask blankeos/tap/matteframe
 ```
 
+### First launch
+
+Matteframe is not notarized by Apple, so macOS blocks it the first time. To allow it:
+
+1. Open Matteframe and close the warning.
+2. Go to **System Settings > Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway** next to Matteframe.
+
+macOS asks again after each update. If you would rather not allow it, [build it yourself](#build-it-yourself).
+
 ## Use it with OBS
 
 1. Open Matteframe. Click its menu bar icon, then click the crop numbers to copy them.
