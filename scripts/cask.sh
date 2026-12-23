@@ -10,7 +10,7 @@ cask "matteframe" do
 
   url "https://github.com/Blankeos/matteframe/releases/download/v#{version}/Matteframe-aarch64-apple-darwin.zip"
   name "Matteframe"
-  desc "16:9 guide for screen recording"
+  desc "Exact 16:9, vertical or square guide for screen recording"
   homepage "https://github.com/Blankeos/matteframe"
 
   livecheck do

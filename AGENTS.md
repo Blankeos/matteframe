@@ -1,6 +1,6 @@
 # Matteframe
 
-A macOS menu bar app that marks a 16:9 area of the screen for recording. Written in Blood (pre-alpha; version pinned in `package.blood`). Keep it small: no virtual displays, resolution or brightness control.
+A macOS menu bar app that marks an exact 16:9 area of the screen, or another shape such as 9:16 or 1:1, for recording. Written in Blood (pre-alpha; version pinned in `package.blood`). Keep it small: no virtual displays, resolution or brightness control.
 
 ## Commands
 
@@ -37,7 +37,7 @@ Pretend part of the screen is another Mac's:
 
     build/Matteframe.app/Contents/MacOS/matteframe -simWidth 1512 -simHeight 982 -simTop 33 -simScale 2
 
-`-place 1`, `-shape 1` and `-dim 2` override the saved choices for one run.
+`-place 1`, `-shape 1` and `-dim 2` override the saved choices for one run. The numbers are the codes in `prefs.blood`.
 
 ## Releasing
 
