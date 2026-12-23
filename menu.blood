@@ -2,6 +2,7 @@
 namespace matteframe
 
 pub const TOGGLE: i64 = 1
+pub const COPY: i64 = 2
 pub const PLACE: i64 = 10
 pub const SHAPE: i64 = 20
 pub const DIM: i64 = 30
@@ -40,6 +41,12 @@ priv fn add_header(menu: Obj, title: str) needs { Kit } {
     Kit.add_item(menu, Kit.header(Kit.menu_item(), text(title)))
 }
 
+pub fn current_crop() -> Option<Crop> needs { Kit } {
+    let .Some(d) = current_display() else { return .None }
+    let p = Prefs.read()
+    .Some(crop(d.screen, fit(d.screen, p.shape, p.place)))
+}
+
 pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
     let p = Prefs.read()
     Kit.clear_menu(menu)
@@ -56,6 +63,10 @@ pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
     add_header(menu, "Dim Outside")
     for (title, dim) in [("Off", Dim.Off), ("Light", Dim.Light), ("Medium", Dim.Medium)] {
         let _ = add(menu, controller, title, DIM + dim.code(), p.dim == dim)
+    }
+    if current_crop() is .Some(c) {
+        add_header(menu, "OBS Crop for ${c.w} × ${c.h}, Click to Copy")
+        let _ = add(menu, controller, c.text(), COPY, false)
     }
 
     Kit.add_item(menu, Kit.separator(Kit.menu_item()))

@@ -13,6 +13,13 @@ priv fn toggle() needs { Kit } {
     refresh_icon()
 }
 
+priv fn copy_crop() needs { Kit } {
+    let .Some(c) = current_crop() else { return () }
+    let board = Kit.general_pasteboard(Kit.pasteboard())
+    let _ = Kit.clear_pasteboard(board)
+    let _ = Kit.write_text(board, text(c.text()), text("public.utf8-plain-text"))
+}
+
 @c_fn("matteframe_launched")
 pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
     provide { Kit } {
@@ -35,6 +42,7 @@ pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
         let .Some(it) = item else { return () }
         let tag = Kit.tag(it)
         if tag == TOGGLE { return toggle() }
+        if tag == COPY { return copy_crop() }
         if tag >= DIM { save_int("dim", tag - DIM) }
         else if tag >= SHAPE { save_int("shape", tag - SHAPE) }
         else if tag >= PLACE { save_int("place", tag - PLACE) }
