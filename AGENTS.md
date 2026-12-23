@@ -6,7 +6,7 @@ A macOS menu bar app that marks a 16:9 area of the screen for recording. Written
 
 - `blood test`: unit tests. `blood check`: types only.
 - `scripts/bundle.sh`: builds `build/Matteframe.app`. `just run` builds and opens it.
-- `scripts/release.sh`: tags the version in `package.blood` and pushes the tag.
+- `just tag [patch|minor|major]`: bumps the version, updates the changelog, commits, tags and pushes.
 
 ## Files
 
@@ -41,8 +41,8 @@ Pretend part of the screen is another Mac's:
 
 ## Releasing
 
-1. Set `version` in `package.blood` and add a `## x.y.z` section to `CHANGELOG.md`. Commit and push.
-2. Run `scripts/release.sh`. The Release workflow tests, builds and publishes the GitHub release, then the Homebrew workflow writes `Casks/matteframe.rb` in `blankeos/homebrew-tap` from `scripts/cask.sh`.
-3. If the Release workflow fails because GitHub has no Mac runner free, run `scripts/publish.sh` from the tagged commit. The Homebrew workflow still runs by itself.
+1. Push everything to `main`, then run `just tag`. Needs `git-cliff`, which lists the commits since the last tag in `CHANGELOG.md`. To write the notes by hand, commit a `## x.y.z` section first; it is kept.
+2. The tag starts the Release workflow, which tests, builds and publishes the GitHub release. Then the Homebrew workflow writes `Casks/matteframe.rb` in `blankeos/homebrew-tap` from `scripts/cask.sh`.
+3. If the Release workflow fails because GitHub has no Mac runner free, run `just publish` from the tagged commit. The Homebrew workflow still runs by itself.
 
 The app is ad-hoc signed. Don't strip quarantine or tell people to turn off Gatekeeper.
