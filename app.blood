@@ -35,7 +35,8 @@ pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
         let .Some(it) = item else { return () }
         let tag = Kit.tag(it)
         if tag == TOGGLE { return toggle() }
-        if tag >= SHAPE { save_int("shape", tag - SHAPE) }
+        if tag >= DIM { save_int("dim", tag - DIM) }
+        else if tag >= SHAPE { save_int("shape", tag - SHAPE) }
         else if tag >= PLACE { save_int("place", tag - PLACE) }
         if is_shown() { show() } else { toggle() }
     }
