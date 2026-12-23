@@ -45,6 +45,11 @@ The crop stays right until you change the position, the shape or your display's 
 | Can't find the icon | Open Matteframe again: the menu opens at the pointer |
 | Quit | **Quit Matteframe** in the menu |
 
+### Good to know
+
+- The frame grows in whole 16x9 steps, so the ratio is exact and no edge lands on half a pixel. That can leave a few points free at the sides.
+- On a screen that is already 16:9, the frame shrinks to leave out the menu bar. If your menu bar hides itself, it fills the screen.
+
 ## Build it yourself
 
 You need the Xcode Command Line Tools and [Blood](https://github.com/anomalyco/blood). Then:
