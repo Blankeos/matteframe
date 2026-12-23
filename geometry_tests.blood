@@ -3,6 +3,7 @@ namespace matteframe
 priv const AIR_13: Screen = Screen { w: 1470, h: 956, top: 33, scale: 2 }
 priv const PRO_14: Screen = Screen { w: 1512, h: 982, top: 33, scale: 2 }
 priv const PRO_16: Screen = Screen { w: 1728, h: 1117, top: 33, scale: 2 }
+priv const FULL_HD: Screen = Screen { w: 1920, h: 1080, top: 25, scale: 1 }
 
 test "a 14 inch MacBook Pro gets 3008x1692 pixels" {
     let r = fit(PRO_14, .Wide, .Middle)
@@ -17,4 +18,14 @@ test "a 16 inch MacBook Pro fits edge to edge" {
 test "a 13 inch MacBook Air sits on the bottom edge" {
     let r = fit(AIR_13, .Wide, .Bottom)
     assert r == Rect { x: 7, y: 137, w: 1456, h: 819 }
+}
+
+test "a 16:9 screen shrinks the frame to clear the menu bar" {
+    let r = fit(FULL_HD, .Wide, .Top)
+    assert r == Rect { x: 24, y: 25, w: 1872, h: 1053 }
+}
+
+test "with the menu bar hidden a 16:9 screen is used whole" {
+    let s = Screen { w: 1920, h: 1080, top: 0, scale: 1 }
+    assert fit(s, .Wide, .Middle) == Rect { x: 0, y: 0, w: 1920, h: 1080 }
 }
