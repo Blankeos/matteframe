@@ -7,9 +7,45 @@ namespace matteframe
 pub struct Display { x: f64, top_y: f64, screen: Screen }
 
 priv fn windows_key() -> Sel needs { Kit } { Kit.sel(c"matteframeWindows") }
+priv fn display_key() -> Sel needs { Kit } { Kit.sel(c"matteframeDisplay") }
+
+priv fn display_id(screen: Obj) -> u32 needs { Kit } {
+    match Kit.lookup(Kit.description(screen), text("NSScreenNumber")) {
+        .Some(n) => Kit.u32_value(n)
+        .None => 0u32
+    }
+}
+
+priv fn holds(r: CgRect, p: CgPoint) -> bool { p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y <= r.y + r.h }
+
+/// Moves the guide to the screen the pointer is on.
+pub fn follow_pointer() needs { Kit } {
+    let p = Kit.mouse(Kit.event())
+    let all = Kit.screens(Kit.screen())
+    for i in 0..Kit.count(all) {
+        let s = Kit.at(all, i)
+        if holds(Kit.frame(s), p) {
+            keep(app(), display_key(), .Some(Kit.number_of(Kit.number(), display_id(s))))
+            return ()
+        }
+    }
+}
+
+/// The guide's screen, or the main one if it has been unplugged. `.None` with no screen at all.
+priv fn current_screen() -> Option<Obj> needs { Kit } {
+    if Kit.attached(app(), display_key()) is .Some(n) {
+        let want = Kit.u32_value(n)
+        let all = Kit.screens(Kit.screen())
+        for i in 0..Kit.count(all) {
+            let s = Kit.at(all, i)
+            if display_id(s) == want { return .Some(s) }
+        }
+    }
+    Kit.main_screen(Kit.screen())
+}
 
 pub fn current_display() -> Option<Display> needs { Kit } {
-    let .Some(s) = Kit.main_screen(Kit.screen()) else { return .None }
+    let .Some(s) = current_screen() else { return .None }
     let f = Kit.frame(s)
     let v = Kit.visible_frame(s)
     let bar = f.y + f.h - (v.y + v.h)

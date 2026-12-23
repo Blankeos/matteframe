@@ -6,6 +6,7 @@ namespace matteframe
 @derive(Copy) @repr(transparent) pub struct Class { priv raw: u64 }
 @derive(Copy) @repr(transparent) pub struct Sel { priv raw: u64 }
 
+@derive(Copy) @repr(C) pub struct CgPoint { x: f64, y: f64 }
 @derive(Copy) @repr(C) pub struct CgRect { x: f64, y: f64, w: f64, h: f64 }
 @derive(Copy) @repr(C) pub struct Insets { top: f64, left: f64, bottom: f64, right: f64 }
 @derive(Copy) @repr(C) pub struct EventType { class: u32, kind: u32 }
@@ -23,10 +24,12 @@ pub extern service Kit {
     // Classes
     @objc_class("NSApplication") fn application() -> Class
     @objc_class("NSColor") fn color() -> Class
+    @objc_class("NSEvent") fn event() -> Class
     @objc_class("NSImage") fn image() -> Class
     @objc_class("NSMenu") fn menu() -> Class
     @objc_class("NSMenuItem") fn menu_item() -> Class
     @objc_class("NSMutableArray") fn array() -> Class
+    @objc_class("NSNumber") fn number() -> Class
     @objc_class("NSObject") fn object() -> Class
     @objc_class("NSPasteboard") fn pasteboard() -> Class
     @objc_class("NSScreen") fn screen() -> Class
@@ -41,9 +44,12 @@ pub extern service Kit {
     @objc("release") fn release(o: Obj)
     @objc("autorelease") fn autorelease(o: Obj) -> Obj
     @objc("initWithBytes:length:encoding:") fn init_text(o: Obj, @ptr bytes: [u8], len: u64, encoding: u64) -> Obj
+    @objc("numberWithUnsignedInt:") fn number_of(c: Class, n: u32) -> Obj
+    @objc("unsignedIntValue") fn u32_value(n: Obj) -> u32
     @objc("addObject:") fn push(list: Obj, o: Obj)
     @objc("count") fn count(list: Obj) -> u64
     @objc("objectAtIndex:") fn at(list: Obj, i: u64) -> Obj
+    @objc("objectForKey:") fn lookup(map: Obj, key: Obj) -> Option<Obj>
 
     // App
     @objc("sharedApplication") fn shared_app(c: Class) -> Obj
@@ -56,11 +62,14 @@ pub extern service Kit {
     @objc("setInteger:forKey:") fn set_int(defaults: Obj, value: i64, key: Obj)
 
     // Screens
+    @objc("screens") fn screens(c: Class) -> Obj
     @objc("mainScreen") fn main_screen(c: Class) -> Option<Obj>
+    @objc("deviceDescription") fn description(screen: Obj) -> Obj
     @objc("frame") fn frame(o: Obj) -> CgRect
     @objc("visibleFrame") fn visible_frame(screen: Obj) -> CgRect
     @objc("safeAreaInsets") fn safe_area(screen: Obj) -> Insets
     @objc("backingScaleFactor") fn scale(screen: Obj) -> f64
+    @objc("mouseLocation") fn mouse(c: Class) -> CgPoint
 
     // Windows
     @objc("initWithContentRect:styleMask:backing:defer:") fn init_window(w: Obj, move r: CgRect, style: u64, backing: u64, later: bool) -> Obj

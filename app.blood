@@ -8,6 +8,7 @@ priv fn toggle() needs { Kit } {
     if is_shown() {
         hide()
     } else {
+        follow_pointer()
         show()
     }
     refresh_icon()
