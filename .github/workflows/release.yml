@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+env:
+  ZIP: Matteframe-aarch64-apple-darwin.zip
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/install-blood
+      - run: blood test
+      - id: build
+        name: Build and pack
+        run: |
+          set -euo pipefail
+          scripts/package.sh
+          version=$(plutil -extract CFBundleShortVersionString raw build/Matteframe.app/Contents/Info.plist)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::$GITHUB_REF_NAME does not match version $version in package.blood"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(cut -d ' ' -f 1 "dist/$ZIP.sha256")" >> "$GITHUB_OUTPUT"
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          awk -v v="$VERSION" '/^## /{on=($2==v);next} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "dist/$ZIP" "dist/$ZIP.sha256" \
+            --verify-tag --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
