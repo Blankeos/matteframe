@@ -8,7 +8,7 @@ MacBook screens are taller than 16:9, so a full-screen recording gets black bars
 
 - **Nothing to edit out.** The line and the dimming sit only outside the frame, so they are gone once OBS is cropped.
 - **Stays out of the way.** It floats above every app and Space, and clicks go straight through it.
-- **Small.** Under 200 KB, no permissions, no Dock icon, idle when idle.
+- **Small.** Under half a megabyte, no permissions, no Dock icon, idle when idle.
 
 ## Install
 
