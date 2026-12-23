@@ -15,3 +15,7 @@ bundle:
 [doc('Redraw the app icon from assets/icon.svg')]
 icon:
     scripts/icon.sh
+
+[doc('Tag the version in package.blood and publish it')]
+release:
+    scripts/release.sh
