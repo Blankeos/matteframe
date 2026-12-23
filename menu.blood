@@ -3,6 +3,7 @@ namespace matteframe
 
 pub const TOGGLE: i64 = 1
 pub const PLACE: i64 = 10
+pub const SHAPE: i64 = 20
 
 priv fn item_key() -> Sel needs { Kit } { Kit.sel(c"matteframeStatusItem") }
 
@@ -46,6 +47,10 @@ pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
     add_header(menu, "Position")
     for (title, place) in [("Top", Place.Top), ("Middle", Place.Middle), ("Bottom", Place.Bottom)] {
         let _ = add(menu, controller, title, PLACE + place.code(), p.place == place)
+    }
+    add_header(menu, "Shape")
+    for (title, shape) in [("16:9", Shape.Wide), ("9:16", Shape.Tall)] {
+        let _ = add(menu, controller, title, SHAPE + shape.code(), p.shape == shape)
     }
 
     Kit.add_item(menu, Kit.separator(Kit.menu_item()))
