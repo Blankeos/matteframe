@@ -5,6 +5,9 @@
 /// the physical pixels OBS captures.
 namespace matteframe
 
+/// Thickness of the line around the frame, in points.
+pub const LINE: i64 = 2
+
 @derive(Copy, Eq, Show) pub enum Shape { Wide, Tall }
 @derive(Copy, Eq, Show) pub enum Place { Top, Middle, Bottom }
 
@@ -72,3 +75,20 @@ pub fn shades(s: Screen, r: Rect) -> [Rect; 4] {
         Rect { x: r.right(), y: r.y, w: s.w - r.right(), h: r.h },
     ]
 }
+
+/// The four sides of the line, just outside the frame and clipped to the space below the menu bar.
+pub fn lines(s: Screen, r: Rect) -> [Rect; 4] {
+    let x0 = max(r.x - LINE, 0)
+    let x1 = min(r.right() + LINE, s.w)
+    let y0 = max(r.y - LINE, s.top)
+    let y1 = min(r.bottom() + LINE, s.h)
+    [
+        Rect { x: x0, y: y0, w: x1 - x0, h: r.y - y0 },
+        Rect { x: x0, y: r.bottom(), w: x1 - x0, h: y1 - r.bottom() },
+        Rect { x: x0, y: r.y, w: r.x - x0, h: r.h },
+        Rect { x: r.right(), y: r.y, w: x1 - r.right(), h: r.h },
+    ]
+}
+
+priv fn min(a: i64, b: i64) -> i64 { if a < b { a } else { b } }
+priv fn max(a: i64, b: i64) -> i64 { if a > b { a } else { b } }

@@ -51,6 +51,10 @@ test "nothing is ever drawn inside the frame or over the menu bar" {
                     assert !overlaps(part, r)
                     assert part.is_empty() || part.y >= s.top
                 }
+                for part in lines(s, r) {
+                    assert !overlaps(part, r)
+                    assert part.is_empty() || (part.y >= s.top && part.x >= 0 && part.right() <= s.w && part.bottom() <= s.h)
+                }
             }
         }
     }
