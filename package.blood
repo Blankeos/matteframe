@@ -39,6 +39,7 @@ Package {
             "orderOut:",
             "release",
             "run",
+            "safeAreaInsets",
             "setActivationPolicy:",
             "setAnimationBehavior:",
             "setBackgroundColor:",

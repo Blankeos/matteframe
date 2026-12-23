@@ -12,7 +12,9 @@ pub fn current_display() -> Option<Display> needs { Kit } {
     let .Some(s) = Kit.main_screen(Kit.screen()) else { return .None }
     let f = Kit.frame(s)
     let v = Kit.visible_frame(s)
-    let top = f.y + f.h - (v.y + v.h)
+    let bar = f.y + f.h - (v.y + v.h)
+    let notch = Kit.safe_area(s).top
+    let top = if bar > notch { bar } else { notch }
     let screen = Screen { w: f.w.to_i64(), h: f.h.to_i64(), top: top.to_i64(), scale: Kit.scale(s).to_i64() }
     .Some(Display { x: f.x, top_y: f.y + f.h, screen })
 }

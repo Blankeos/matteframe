@@ -7,6 +7,7 @@ namespace matteframe
 @derive(Copy) @repr(transparent) pub struct Sel { priv raw: u64 }
 
 @derive(Copy) @repr(C) pub struct CgRect { x: f64, y: f64, w: f64, h: f64 }
+@derive(Copy) @repr(C) pub struct Insets { top: f64, left: f64, bottom: f64, right: f64 }
 
 pub extern service Kit {
     // Objective-C runtime
@@ -50,6 +51,7 @@ pub extern service Kit {
     @objc("mainScreen") fn main_screen(c: Class) -> Option<Obj>
     @objc("frame") fn frame(o: Obj) -> CgRect
     @objc("visibleFrame") fn visible_frame(screen: Obj) -> CgRect
+    @objc("safeAreaInsets") fn safe_area(screen: Obj) -> Insets
     @objc("backingScaleFactor") fn scale(screen: Obj) -> f64
 
     // Windows
