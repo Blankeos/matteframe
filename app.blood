@@ -39,14 +39,17 @@ pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
         let me = receiver(this)
         install_menu(me)
         install_hotkey()
+        let refresh = Kit.sel(c"refresh:")
+        Kit.observe(Kit.default_center(Kit.notifications()), me, refresh, text("NSApplicationDidChangeScreenParametersNotification"), .None)
         toggle()
     }
 }
 
-/// Puts the icon back after a copy.
+/// Redraws after the screens change, and puts the icon back after a copy.
 @c_fn("matteframe_refresh")
 pub fn refresh(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
     provide { Kit } {
+        if is_shown() { show() }
         refresh_icon()
     }
 }
@@ -54,6 +57,7 @@ pub fn refresh(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
 @c_fn("matteframe_menu_opening")
 pub fn menu_opening(this: std.ffi.Ptr<u8>, cmd: Sel, menu: Option<Obj>) {
     provide { Kit } {
+        if is_shown() { show() }
         if menu is .Some(m) { fill_menu(m, receiver(this)) }
     }
 }
