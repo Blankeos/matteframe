@@ -2,6 +2,7 @@
 namespace matteframe
 
 pub const TOGGLE: i64 = 1
+pub const PLACE: i64 = 10
 
 priv fn item_key() -> Sel needs { Kit } { Kit.sel(c"matteframeStatusItem") }
 
@@ -32,9 +33,20 @@ priv fn add(menu: Obj, controller: Obj, title: str, tag: i64, on: bool) -> Obj n
     item
 }
 
+priv fn add_header(menu: Obj, title: str) needs { Kit } {
+    Kit.add_item(menu, Kit.separator(Kit.menu_item()))
+    Kit.add_item(menu, Kit.header(Kit.menu_item(), text(title)))
+}
+
 pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
+    let p = Prefs.read()
     Kit.clear_menu(menu)
     let _ = add(menu, controller, if is_shown() { "Hide Frame" } else { "Show Frame" }, TOGGLE, false)
+
+    add_header(menu, "Position")
+    for (title, place) in [("Top", Place.Top), ("Middle", Place.Middle), ("Bottom", Place.Bottom)] {
+        let _ = add(menu, controller, title, PLACE + place.code(), p.place == place)
+    }
 
     Kit.add_item(menu, Kit.separator(Kit.menu_item()))
     let quit = Kit.autorelease(Kit.init_item(Kit.alloc(Kit.menu_item()), text("Quit Matteframe"), .Some(Kit.sel(c"terminate:")), text("q")))

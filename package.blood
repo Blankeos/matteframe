@@ -49,6 +49,7 @@ Package {
             "removeAllItems",
             "run",
             "safeAreaInsets",
+            "sectionHeaderWithTitle:",
             "separatorItem",
             "setActivationPolicy:",
             "setAnimationBehavior:",

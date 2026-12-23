@@ -83,6 +83,7 @@ pub extern service Kit {
     @objc("removeAllItems") fn clear_menu(menu: Obj)
     @objc("addItem:") fn add_item(menu: Obj, item: Obj)
     @objc("separatorItem") fn separator(c: Class) -> Obj
+    @objc("sectionHeaderWithTitle:") fn header(c: Class, title: Obj) -> Obj
     @objc("initWithTitle:action:keyEquivalent:") fn init_item(item: Obj, title: Obj, action: Option<Sel>, key: Obj) -> Obj
     @objc("setTarget:") fn set_target(item: Obj, target: Obj)
     @objc("setTag:") fn set_tag(item: Obj, tag: i64)
