@@ -1,4 +1,5 @@
-/// The three choices the app remembers, and the numbers they are saved as. 0 is always the default.
+/// The three choices the app remembers, in its own defaults. Missing keys read as 0, so 0 is
+/// always the default. macOS also reads them from the command line: `matteframe -place 1`.
 namespace matteframe
 
 @derive(Copy, Eq, Show) pub enum Dim { Medium, Light, Off }
@@ -31,5 +32,16 @@ pub fn Dim.alpha(d: Dim) -> f64 {
         .Medium => 0.5
         .Light => 0.25
         .Off => 0.0
+    }
+}
+
+pub fn read_int(key: str) -> i64 needs { Kit } { Kit.get_int(Kit.standard_defaults(Kit.defaults()), text(key)) }
+pub fn save_int(key: str, n: i64) needs { Kit } { Kit.set_int(Kit.standard_defaults(Kit.defaults()), n, text(key)) }
+
+pub fn Prefs.read() -> Prefs needs { Kit } {
+    Prefs {
+        shape: Shape.from_code(read_int("shape")),
+        place: Place.from_code(read_int("place")),
+        dim: Dim.from_code(read_int("dim")),
     }
 }

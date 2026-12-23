@@ -1,3 +1,5 @@
 namespace matteframe
 
-pub fn main() -> u8 { 0u8 }
+pub fn main() -> u8 {
+    provide { Kit } { if run() { 0u8 } else { 1u8 } }
+}

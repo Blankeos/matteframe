@@ -1,0 +1,34 @@
+/// The parts of AppKit, Carbon and the Objective-C runtime the app uses, bound straight from Blood.
+namespace matteframe
+
+/// Any Objective-C object. Ownership follows Cocoa's rules: `alloc` and `new` results are ours.
+@derive(Copy) @repr(transparent) pub struct Obj { priv raw: u64 }
+@derive(Copy) @repr(transparent) pub struct Class { priv raw: u64 }
+
+pub extern service Kit {
+    // Classes
+    @objc_class("NSApplication") fn application() -> Class
+    @objc_class("NSString") fn string() -> Class
+    @objc_class("NSUserDefaults") fn defaults() -> Class
+
+    // Objects, text, numbers and lists
+    @objc("alloc") fn alloc(c: Class) -> Obj
+    @objc("autorelease") fn autorelease(o: Obj) -> Obj
+    @objc("initWithBytes:length:encoding:") fn init_text(o: Obj, @ptr bytes: [u8], len: u64, encoding: u64) -> Obj
+
+    // App
+    @objc("sharedApplication") fn shared_app(c: Class) -> Obj
+    @objc("setActivationPolicy:") fn set_policy(app: Obj, policy: i64) -> bool
+    @objc("run") fn run(app: Obj)
+    @objc("standardUserDefaults") fn standard_defaults(c: Class) -> Obj
+    @objc("integerForKey:") fn get_int(defaults: Obj, key: Obj) -> i64
+    @objc("setInteger:forKey:") fn set_int(defaults: Obj, value: i64, key: Obj)
+}
+
+/// `s` as an autoreleased `NSString`.
+pub fn text(s: str) -> Obj needs { Kit } {
+    let bytes = std.bytes.of_str(s)
+    Kit.autorelease(Kit.init_text(Kit.alloc(Kit.string()), bytes.view_of(), s.len(), 4u64))
+}
+
+pub fn app() -> Obj needs { Kit } { Kit.shared_app(Kit.application()) }

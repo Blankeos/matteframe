@@ -1,0 +1,11 @@
+/// The app's life: what happens at launch, on a menu pick, on the hotkey and when screens change.
+namespace matteframe
+
+/// Builds the controller class and runs the app until it quits.
+pub fn run() -> bool needs { Kit } {
+    let me = app()
+    // Accessory: no Dock icon, never takes focus from the app being recorded.
+    let _ = Kit.set_policy(me, 1)
+    Kit.run(me)
+    true
+}
