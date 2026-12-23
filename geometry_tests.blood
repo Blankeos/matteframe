@@ -85,3 +85,8 @@ test "the dimmed areas and the frame add up to the whole screen" {
         assert area == s.w * (s.h - s.top)
     }
 }
+
+test "the copied text follows OBS's field order" {
+    let c = Crop { left: 8, top: 168, right: 9, bottom: 104, w: 3008, h: 1692 }
+    assert c.text() == "Left 8, Right 9, Top 168, Bottom 104"
+}

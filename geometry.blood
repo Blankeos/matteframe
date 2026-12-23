@@ -92,3 +92,8 @@ pub fn lines(s: Screen, r: Rect) -> [Rect; 4] {
 
 priv fn min(a: i64, b: i64) -> i64 { if a < b { a } else { b } }
 priv fn max(a: i64, b: i64) -> i64 { if a > b { a } else { b } }
+
+/// The crop as it is copied, in the order OBS's Edit Transform window asks for it.
+pub fn Crop.text(c: Crop) -> str {
+    "Left ${c.left}, Right ${c.right}, Top ${c.top}, Bottom ${c.bottom}"
+}
