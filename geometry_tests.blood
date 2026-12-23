@@ -4,9 +4,11 @@ priv const AIR_13: Screen = Screen { w: 1470, h: 956, top: 33, scale: 2 }
 priv const PRO_14: Screen = Screen { w: 1512, h: 982, top: 33, scale: 2 }
 priv const PRO_16: Screen = Screen { w: 1728, h: 1117, top: 33, scale: 2 }
 priv const FULL_HD: Screen = Screen { w: 1920, h: 1080, top: 25, scale: 1 }
+priv const ULTRAWIDE: Screen = Screen { w: 3440, h: 1440, top: 25, scale: 1 }
+priv const PORTRAIT: Screen = Screen { w: 1080, h: 1920, top: 25, scale: 1 }
 
-priv fn screens() -> [Screen; 6] {
-    [AIR_13, PRO_14, PRO_16, FULL_HD, Screen { w: 1440, h: 900, top: 25, scale: 2 }, Screen { w: 1280, h: 800, top: 0, scale: 2 }]
+priv fn screens() -> [Screen; 8] {
+    [AIR_13, PRO_14, PRO_16, FULL_HD, Screen { w: 1440, h: 900, top: 25, scale: 2 }, Screen { w: 1280, h: 800, top: 0, scale: 2 }, ULTRAWIDE, PORTRAIT]
 }
 
 priv fn overlaps(a: Rect, b: Rect) -> bool {
@@ -44,11 +46,11 @@ test "with the menu bar hidden a 16:9 screen is used whole" {
 
 test "every screen, shape and place is exact, on screen and as large as it can be" {
     for s in screens() {
-        for shape in [Shape.Wide, Shape.Tall] {
+        for shape in shapes() {
             for place in [Place.Top, Place.Middle, Place.Bottom] {
                 let r = fit(s, shape, place)
                 let (rw, rh) = unit(shape)
-                assert r.w * rh == r.h * rw
+                assert !r.is_empty() && r.w * rh == r.h * rw
                 assert r.x >= 0 && r.right() <= s.w && r.y >= s.top && r.bottom() <= s.h
                 assert r.w + rw > s.w || r.h + rh > s.h - s.top
                 let c = crop(s, r)
@@ -59,9 +61,28 @@ test "every screen, shape and place is exact, on screen and as large as it can b
     }
 }
 
+test "every shape is the ratio its title says" {
+    for (shape, w, h) in [(Shape.Ultrawide, 21i64, 9i64), (Shape.Wide, 16, 9), (Shape.Desktop, 16, 10), (Shape.Classic, 4, 3), (Shape.Square, 1, 1), (Shape.Portrait, 4, 5), (Shape.Tall, 9, 16)] {
+        assert shape.title() == "${w}:${h}"
+        let r = fit(PRO_14, shape, .Middle)
+        assert r.w * h == r.h * w
+    }
+}
+
+test "the newer shapes always have even sizes, as video encoders want" {
+    for s in screens() {
+        for shape in shapes() {
+            if shape != .Wide && shape != .Tall {
+                let r = fit(s, shape, .Middle)
+                assert r.w % 2 == 0 && r.h % 2 == 0
+            }
+        }
+    }
+}
+
 test "nothing is ever drawn inside the frame or over the menu bar" {
     for s in screens() {
-        for shape in [Shape.Wide, Shape.Tall] {
+        for shape in shapes() {
             for place in [Place.Top, Place.Middle, Place.Bottom] {
                 let r = fit(s, shape, place)
                 for part in shades(s, r) {
@@ -79,10 +100,12 @@ test "nothing is ever drawn inside the frame or over the menu bar" {
 
 test "the dimmed areas and the frame add up to the whole screen" {
     for s in screens() {
-        let r = fit(s, .Wide, .Middle)
-        let area = r.w * r.h
-        for part in shades(s, r) { area = area + part.w * part.h }
-        assert area == s.w * (s.h - s.top)
+        for shape in shapes() {
+            let r = fit(s, shape, .Middle)
+            let area = r.w * r.h
+            for part in shades(s, r) { area = area + part.w * part.h }
+            assert area == s.w * (s.h - s.top)
+        }
     }
 }
 
