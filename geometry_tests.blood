@@ -1,0 +1,20 @@
+namespace matteframe
+
+priv const AIR_13: Screen = Screen { w: 1470, h: 956, top: 33, scale: 2 }
+priv const PRO_14: Screen = Screen { w: 1512, h: 982, top: 33, scale: 2 }
+priv const PRO_16: Screen = Screen { w: 1728, h: 1117, top: 33, scale: 2 }
+
+test "a 14 inch MacBook Pro gets 3008x1692 pixels" {
+    let r = fit(PRO_14, .Wide, .Middle)
+    assert r == Rect { x: 4, y: 84, w: 1504, h: 846 }
+}
+
+test "a 16 inch MacBook Pro fits edge to edge" {
+    let r = fit(PRO_16, .Wide, .Top)
+    assert r == Rect { x: 0, y: 33, w: 1728, h: 972 }
+}
+
+test "a 13 inch MacBook Air sits on the bottom edge" {
+    let r = fit(AIR_13, .Wide, .Bottom)
+    assert r == Rect { x: 7, y: 137, w: 1456, h: 819 }
+}

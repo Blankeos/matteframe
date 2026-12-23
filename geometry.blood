@@ -1,0 +1,44 @@
+/// The maths behind the guide: which part of a screen is 16:9. Nothing here
+/// touches the system, so all of it is unit tested. Lengths are whole points from the top left.
+namespace matteframe
+
+@derive(Copy, Eq, Show) pub enum Shape { Wide, Tall }
+@derive(Copy, Eq, Show) pub enum Place { Top, Middle, Bottom }
+
+/// A screen: its size, the strip the menu bar and notch take from the top, and pixels per point.
+@derive(Copy, Eq, Show)
+pub struct Screen { w: i64, h: i64, top: i64, scale: i64 }
+
+@derive(Copy, Eq, Show)
+pub struct Rect { x: i64, y: i64, w: i64, h: i64 }
+
+pub fn Rect.right(r: Rect) -> i64 { r.x + r.w }
+pub fn Rect.bottom(r: Rect) -> i64 { r.y + r.h }
+pub fn Rect.is_empty(r: Rect) -> bool { r.w <= 0 || r.h <= 0 }
+
+/// The smallest whole-point step that keeps the shape exact.
+priv fn unit(shape: Shape) -> (i64, i64) {
+    match shape {
+        .Wide => (16, 9)
+        .Tall => (9, 16)
+    }
+}
+
+/// The largest frame of `shape` below the menu bar. Growing in whole 16x9 steps keeps the ratio
+/// exact and every edge on a pixel, at the cost of at most 15 points of width.
+pub fn fit(s: Screen, shape: Shape, place: Place) -> Rect {
+    let (uw, uh) = unit(shape)
+    let room = s.h - s.top
+    let across = s.w / uw
+    let down = room / uh
+    let steps = if across < down { across } else { down }
+    let w = steps * uw
+    let h = steps * uh
+    let spare = room - h
+    let y = match place {
+        .Top => s.top
+        .Middle => s.top + spare / 2
+        .Bottom => s.top + spare
+    }
+    Rect { x: (s.w - w) / 2, y, w, h }
+}
