@@ -8,6 +8,8 @@ namespace matteframe
 
 @derive(Copy) @repr(C) pub struct CgRect { x: f64, y: f64, w: f64, h: f64 }
 @derive(Copy) @repr(C) pub struct Insets { top: f64, left: f64, bottom: f64, right: f64 }
+@derive(Copy) @repr(C) pub struct EventType { class: u32, kind: u32 }
+@derive(Copy) @repr(C) pub struct HotKeyId { signature: u32, id: u32 }
 
 pub extern service Kit {
     // Objective-C runtime
@@ -87,6 +89,8 @@ pub extern service Kit {
     @objc("separatorItem") fn separator(c: Class) -> Obj
     @objc("sectionHeaderWithTitle:") fn header(c: Class, title: Obj) -> Obj
     @objc("initWithTitle:action:keyEquivalent:") fn init_item(item: Obj, title: Obj, action: Option<Sel>, key: Obj) -> Obj
+    @objc("setKeyEquivalent:") fn set_key(item: Obj, key: Obj)
+    @objc("setKeyEquivalentModifierMask:") fn set_modifiers(item: Obj, mask: u64)
     @objc("setTarget:") fn set_target(item: Obj, target: Obj)
     @objc("setTag:") fn set_tag(item: Obj, tag: i64)
     @objc("tag") fn tag(item: Obj) -> i64
@@ -95,11 +99,17 @@ pub extern service Kit {
     @objc("clearContents") fn clear_pasteboard(p: Obj) -> i64
     @objc("setString:forType:") fn write_text(p: Obj, text: Obj, kind: Obj) -> bool
 
+    // Hotkey: Carbon's needs no permission, unlike an event tap
+    fn hotkey_target() -> Obj = "GetApplicationEventTarget"
+    fn on_hotkey(target: Obj, handler: std.ffi.CFn<fn(Option<std.ffi.Ptr<u8>>, Option<std.ffi.Ptr<u8>>, Option<std.ffi.Ptr<u8>>) -> i32>, n: u64, @ptr kinds: [EventType], user: Option<std.ffi.Ptr<u8>>, out: Option<std.ffi.Ptr<u8>>) -> i32 = "InstallEventHandler"
+    fn add_hotkey(key: u32, modifiers: u32, move id: HotKeyId, target: Obj, options: u32, @ptr mut out: [u64]) -> i32 = "RegisterEventHotKey"
+
     // Our own callbacks, by address
     @c_symbol("matteframe_launched") fn launched_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_picked") fn picked_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_refresh") fn refresh_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_menu_opening") fn menu_opening_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
+    @c_symbol("matteframe_hotkey") fn hotkey_ptr() -> std.ffi.CFn<fn(Option<std.ffi.Ptr<u8>>, Option<std.ffi.Ptr<u8>>, Option<std.ffi.Ptr<u8>>) -> i32>
 }
 
 /// `s` as an autoreleased `NSString`.

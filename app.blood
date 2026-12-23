@@ -23,11 +23,21 @@ priv fn copy_crop(controller: Obj) needs { Kit } {
     }
 }
 
+/// Ctrl-Option-Command-M, from any app.
+priv fn install_hotkey() needs { Kit } {
+    let target = Kit.hotkey_target()
+    // 'keyb', kEventHotKeyPressed
+    let _ = Kit.on_hotkey(target, Kit.hotkey_ptr(), 1u64, [EventType { class: 0x6b657962u32, kind: 5u32 }], .None, .None)
+    let slot = [0u64]
+    let _ = Kit.add_hotkey(46u32, 0x1900u32, move HotKeyId { signature: 0x4d545446u32, id: 1u32 }, target, 0u32, mut slot)
+}
+
 @c_fn("matteframe_launched")
 pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
     provide { Kit } {
         let me = receiver(this)
         install_menu(me)
+        install_hotkey()
         toggle()
     }
 }
@@ -59,6 +69,12 @@ pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
         else if tag >= PLACE { save_int("place", tag - PLACE) }
         if is_shown() { show() } else { toggle() }
     }
+}
+
+@c_fn("matteframe_hotkey")
+pub fn hotkey(call: Option<std.ffi.Ptr<u8>>, event: Option<std.ffi.Ptr<u8>>, user: Option<std.ffi.Ptr<u8>>) -> i32 {
+    provide { Kit } { toggle() }
+    0i32
 }
 
 /// Builds the controller class and runs the app until it quits.

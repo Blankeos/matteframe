@@ -50,7 +50,10 @@ pub fn current_crop() -> Option<Crop> needs { Kit } {
 pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
     let p = Prefs.read()
     Kit.clear_menu(menu)
-    let _ = add(menu, controller, if is_shown() { "Hide Frame" } else { "Show Frame" }, TOGGLE, false)
+    let toggle = add(menu, controller, if is_shown() { "Hide Frame" } else { "Show Frame" }, TOGGLE, false)
+    // Displayed only; the hotkey itself is registered in `app.blood`.
+    Kit.set_key(toggle, text("m"))
+    Kit.set_modifiers(toggle, 1835008u64)
 
     add_header(menu, "Position")
     for (title, place) in [("Top", Place.Top), ("Middle", Place.Middle), ("Bottom", Place.Bottom)] {
