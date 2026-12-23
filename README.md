@@ -26,6 +26,8 @@ brew install --cask blankeos/tap/matteframe
 
 The crop stays right until you change the position, the shape or your display's resolution.
 
+<img src="assets/menu.png" width="372" alt="The Matteframe menu, with position, shape, dimming and the OBS crop">
+
 | | |
 |---|---|
 | Show or hide | **⌃⌥⌘M** from any app |
