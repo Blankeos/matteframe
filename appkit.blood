@@ -38,6 +38,7 @@ pub extern service Kit {
     @objc_class("NSString") fn string() -> Class
     @objc_class("NSUserDefaults") fn defaults() -> Class
     @objc_class("NSWindow") fn window() -> Class
+    @objc_class("NSWorkspace") fn workspace() -> Class
 
     // Objects, text, numbers and lists
     @objc("alloc") fn alloc(c: Class) -> Obj
@@ -58,6 +59,8 @@ pub extern service Kit {
     @objc("setDelegate:") fn set_delegate(o: Obj, delegate: Obj)
     @objc("run") fn run(app: Obj)
     @objc("defaultCenter") fn default_center(c: Class) -> Obj
+    @objc("sharedWorkspace") fn shared_workspace(c: Class) -> Obj
+    @objc("notificationCenter") fn workspace_center(o: Obj) -> Obj
     @objc("addObserver:selector:name:object:") fn observe(center: Obj, who: Obj, action: Sel, name: Obj, from: Option<Obj>)
     @objc("performSelector:withObject:afterDelay:") fn later(o: Obj, action: Sel, arg: Option<Obj>, seconds: f64)
     @objc("standardUserDefaults") fn standard_defaults(c: Class) -> Obj

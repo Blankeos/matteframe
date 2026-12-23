@@ -41,11 +41,12 @@ pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
         install_hotkey()
         let refresh = Kit.sel(c"refresh:")
         Kit.observe(Kit.default_center(Kit.notifications()), me, refresh, text("NSApplicationDidChangeScreenParametersNotification"), .None)
+        Kit.observe(Kit.workspace_center(Kit.shared_workspace(Kit.workspace())), me, refresh, text("NSWorkspaceDidWakeNotification"), .None)
         toggle()
     }
 }
 
-/// Redraws after the screens change, and puts the icon back after a copy.
+/// Redraws after the screens change or the Mac wakes, and puts the icon back after a copy.
 @c_fn("matteframe_refresh")
 pub fn refresh(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
     provide { Kit } {
