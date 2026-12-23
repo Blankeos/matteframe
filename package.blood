@@ -1,0 +1,6 @@
+/// Matteframe: a 16:9 guide for screen recording on a Mac.
+Package {
+    name: "matteframe"
+    version: "0.1.0"
+    entry: "matteframe.main"
+}
