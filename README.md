@@ -18,6 +18,21 @@ Needs an Apple silicon Mac with macOS 15 or later.
 brew install --cask blankeos/tap/matteframe
 ```
 
+## Use it with OBS
+
+1. Open Matteframe. Click its menu bar icon, then click the crop numbers to copy them.
+2. In OBS, add a **macOS Screen Capture** source for that display. Select it, press **⌘E** and type the numbers into **Crop**.
+3. Press **⌘F** to fit it to the canvas. Use a 16:9 canvas, such as 1920x1080.
+
+The crop stays right until you change the position, the shape or your display's resolution.
+
+| | |
+|---|---|
+| Show or hide | **⌃⌥⌘M** from any app |
+| Move to another screen | Hide it, then show it with the pointer on that screen |
+| Can't find the icon | Open Matteframe again: the menu opens at the pointer |
+| Quit | **Quit Matteframe** in the menu |
+
 ## Build it yourself
 
 You need the Xcode Command Line Tools and [Blood](https://github.com/anomalyco/blood). Then:
