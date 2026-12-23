@@ -71,9 +71,13 @@ pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
         let _ = add(menu, controller, title, PLACE + place.code(), p.place == place)
     }
     add_header(menu, "Shape")
-    for (title, shape) in [("16:9", Shape.Wide), ("9:16", Shape.Tall)] {
-        let _ = add(menu, controller, title, SHAPE + shape.code(), p.shape == shape)
+    // One row showing the current shape; the rest open beside it.
+    let list = Kit.autorelease(Kit.new(Kit.menu()))
+    Kit.set_auto_enables(list, false)
+    for shape in shapes() {
+        let _ = add(list, controller, shape.title(), SHAPE + shape.code(), p.shape == shape)
     }
+    Kit.set_submenu(add(menu, controller, p.shape.title(), SHAPE + p.shape.code(), false), list)
     add_header(menu, "Dim Outside")
     for (title, dim) in [("Off", Dim.Off), ("Light", Dim.Light), ("Medium", Dim.Medium)] {
         let _ = add(menu, controller, title, DIM + dim.code(), p.dim == dim)
