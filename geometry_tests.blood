@@ -5,6 +5,14 @@ priv const PRO_14: Screen = Screen { w: 1512, h: 982, top: 33, scale: 2 }
 priv const PRO_16: Screen = Screen { w: 1728, h: 1117, top: 33, scale: 2 }
 priv const FULL_HD: Screen = Screen { w: 1920, h: 1080, top: 25, scale: 1 }
 
+priv fn screens() -> [Screen; 6] {
+    [AIR_13, PRO_14, PRO_16, FULL_HD, Screen { w: 1440, h: 900, top: 25, scale: 2 }, Screen { w: 1280, h: 800, top: 0, scale: 2 }]
+}
+
+priv fn overlaps(a: Rect, b: Rect) -> bool {
+    !a.is_empty() && !b.is_empty() && a.x < b.right() && b.x < a.right() && a.y < b.bottom() && b.y < a.bottom()
+}
+
 test "a 14 inch MacBook Pro gets 3008x1692 pixels" {
     let r = fit(PRO_14, .Wide, .Middle)
     assert r == Rect { x: 4, y: 84, w: 1504, h: 846 }
@@ -32,4 +40,27 @@ test "a 16:9 screen shrinks the frame to clear the menu bar" {
 test "with the menu bar hidden a 16:9 screen is used whole" {
     let s = Screen { w: 1920, h: 1080, top: 0, scale: 1 }
     assert fit(s, .Wide, .Middle) == Rect { x: 0, y: 0, w: 1920, h: 1080 }
+}
+
+test "nothing is ever drawn inside the frame or over the menu bar" {
+    for s in screens() {
+        for shape in [Shape.Wide, Shape.Tall] {
+            for place in [Place.Top, Place.Middle, Place.Bottom] {
+                let r = fit(s, shape, place)
+                for part in shades(s, r) {
+                    assert !overlaps(part, r)
+                    assert part.is_empty() || part.y >= s.top
+                }
+            }
+        }
+    }
+}
+
+test "the dimmed areas and the frame add up to the whole screen" {
+    for s in screens() {
+        let r = fit(s, .Wide, .Middle)
+        let area = r.w * r.h
+        for part in shades(s, r) { area = area + part.w * part.h }
+        assert area == s.w * (s.h - s.top)
+    }
 }

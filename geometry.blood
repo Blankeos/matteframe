@@ -61,3 +61,14 @@ pub fn crop(s: Screen, r: Rect) -> Crop {
         h: r.h * s.scale,
     }
 }
+
+/// The areas to dim: above, below, left and right of the frame. The menu bar is left alone.
+/// Any of them can be empty.
+pub fn shades(s: Screen, r: Rect) -> [Rect; 4] {
+    [
+        Rect { x: 0, y: s.top, w: s.w, h: r.y - s.top },
+        Rect { x: 0, y: r.bottom(), w: s.w, h: s.h - r.bottom() },
+        Rect { x: 0, y: r.y, w: r.x, h: r.h },
+        Rect { x: r.right(), y: r.y, w: s.w - r.right(), h: r.h },
+    ]
+}
