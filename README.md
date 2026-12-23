@@ -61,6 +61,12 @@ scripts/bundle.sh && open build/Matteframe.app
 
 An app you build on your own Mac opens without the warning.
 
+## Written in Blood
+
+[Blood](https://github.com/anomalyco/blood) is a young language, still pre-alpha, so expect it to change. `package.blood` pins the compiler version this was built with.
+
+All of the app is Blood, and it calls AppKit directly. The one Objective-C file, `objc.m`, holds only a comment: it makes the linker mark the binary as one that uses Objective-C, and Blood does not do that yet.
+
 ## License
 
 [MIT](LICENSE). Not affiliated with OBS or Apple.
