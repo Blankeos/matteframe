@@ -42,6 +42,23 @@ test "with the menu bar hidden a 16:9 screen is used whole" {
     assert fit(s, .Wide, .Middle) == Rect { x: 0, y: 0, w: 1920, h: 1080 }
 }
 
+test "every screen, shape and place is exact, on screen and as large as it can be" {
+    for s in screens() {
+        for shape in [Shape.Wide, Shape.Tall] {
+            for place in [Place.Top, Place.Middle, Place.Bottom] {
+                let r = fit(s, shape, place)
+                let (rw, rh) = unit(shape)
+                assert r.w * rh == r.h * rw
+                assert r.x >= 0 && r.right() <= s.w && r.y >= s.top && r.bottom() <= s.h
+                assert r.w + rw > s.w || r.h + rh > s.h - s.top
+                let c = crop(s, r)
+                assert c.left + c.w + c.right == s.w * s.scale
+                assert c.top + c.h + c.bottom == s.h * s.scale
+            }
+        }
+    }
+}
+
 test "nothing is ever drawn inside the frame or over the menu bar" {
     for s in screens() {
         for shape in [Shape.Wide, Shape.Tall] {
