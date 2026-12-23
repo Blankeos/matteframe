@@ -37,6 +37,7 @@ pub extern service Kit {
     @objc_class("NSScreen") fn screen() -> Class
     @objc_class("NSStatusBar") fn status_bar() -> Class
     @objc_class("NSString") fn string() -> Class
+    @objc_class("NSURL") fn url() -> Class
     @objc_class("NSUserDefaults") fn defaults() -> Class
     @objc_class("NSWindow") fn window() -> Class
     @objc_class("NSWorkspace") fn workspace() -> Class
@@ -115,6 +116,9 @@ pub extern service Kit {
     @objc("generalPasteboard") fn general_pasteboard(c: Class) -> Obj
     @objc("clearContents") fn clear_pasteboard(p: Obj) -> i64
     @objc("setString:forType:") fn write_text(p: Obj, text: Obj, kind: Obj) -> bool
+
+    @objc("URLWithString:") fn url_from(c: Class, text: Obj) -> Option<Obj>
+    @objc("openURL:") fn open_url(workspace: Obj, url: Obj) -> bool
 
     // Hotkey: Carbon's needs no permission, unlike an event tap
     fn hotkey_target() -> Obj = "GetApplicationEventTarget"

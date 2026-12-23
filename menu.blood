@@ -3,6 +3,7 @@ namespace matteframe
 
 pub const TOGGLE: i64 = 1
 pub const COPY: i64 = 2
+pub const HELP: i64 = 3
 pub const PLACE: i64 = 10
 pub const SHAPE: i64 = 20
 pub const DIM: i64 = 30
@@ -80,6 +81,7 @@ pub fn fill_menu(menu: Obj, controller: Obj) needs { Kit } {
     if current_crop() is .Some(c) {
         add_header(menu, "OBS Crop for ${c.w} × ${c.h}, Click to Copy")
         let _ = add(menu, controller, c.text(), COPY, false)
+        let _ = add(menu, controller, "How to Use in OBS", HELP, false)
     }
 
     Kit.add_item(menu, Kit.separator(Kit.menu_item()))

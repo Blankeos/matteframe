@@ -24,6 +24,12 @@ priv fn copy_crop(controller: Obj) needs { Kit } {
     }
 }
 
+/// The three steps live in the README, so they can be fixed without a release.
+priv fn open_obs_steps() needs { Kit } {
+    let page = text("https://github.com/Blankeos/matteframe#use-it-with-obs")
+    if Kit.url_from(Kit.url(), page) is .Some(url) { let _ = Kit.open_url(Kit.shared_workspace(Kit.workspace()), url) }
+}
+
 /// Ctrl-Option-Command-M, from any app.
 priv fn install_hotkey() needs { Kit } {
     let target = Kit.hotkey_target()
@@ -70,6 +76,7 @@ pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
         let tag = Kit.tag(it)
         if tag == TOGGLE { return toggle() }
         if tag == COPY { return copy_crop(receiver(this)) }
+        if tag == HELP { return open_obs_steps() }
         if tag >= DIM { save_int("dim", tag - DIM) }
         else if tag >= SHAPE { save_int("shape", tag - SHAPE) }
         else if tag >= PLACE { save_int("place", tag - PLACE) }
