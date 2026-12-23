@@ -13,11 +13,14 @@ priv fn toggle() needs { Kit } {
     refresh_icon()
 }
 
-priv fn copy_crop() needs { Kit } {
+priv fn copy_crop(controller: Obj) needs { Kit } {
     let .Some(c) = current_crop() else { return () }
     let board = Kit.general_pasteboard(Kit.pasteboard())
     let _ = Kit.clear_pasteboard(board)
-    let _ = Kit.write_text(board, text(c.text()), text("public.utf8-plain-text"))
+    if Kit.write_text(board, text(c.text()), text("public.utf8-plain-text")) {
+        set_icon("checkmark")
+        Kit.later(controller, Kit.sel(c"refresh:"), .None, 1.0)
+    }
 }
 
 @c_fn("matteframe_launched")
@@ -26,6 +29,14 @@ pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
         let me = receiver(this)
         install_menu(me)
         toggle()
+    }
+}
+
+/// Puts the icon back after a copy.
+@c_fn("matteframe_refresh")
+pub fn refresh(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
+    provide { Kit } {
+        refresh_icon()
     }
 }
 
@@ -42,7 +53,7 @@ pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
         let .Some(it) = item else { return () }
         let tag = Kit.tag(it)
         if tag == TOGGLE { return toggle() }
-        if tag == COPY { return copy_crop() }
+        if tag == COPY { return copy_crop(receiver(this)) }
         if tag >= DIM { save_int("dim", tag - DIM) }
         else if tag >= SHAPE { save_int("shape", tag - SHAPE) }
         else if tag >= PLACE { save_int("place", tag - PLACE) }
@@ -57,6 +68,7 @@ pub fn run() -> bool needs { Kit } {
     let _ = Kit.set_policy(me, 1)
     let c = Kit.subclass(Kit.object(), c"MatteframeController", 0u64)
     let ok = Kit.add_action(c, Kit.sel(c"applicationDidFinishLaunching:"), Kit.launched_ptr(), c"v@:@")
+        && Kit.add_action(c, Kit.sel(c"refresh:"), Kit.refresh_ptr(), c"v@:@")
         && Kit.add_action(c, Kit.sel(c"picked:"), Kit.picked_ptr(), c"v@:@")
         && Kit.add_action(c, Kit.sel(c"menuNeedsUpdate:"), Kit.menu_opening_ptr(), c"v@:@")
     if !ok { return false }

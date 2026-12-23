@@ -48,6 +48,7 @@ pub extern service Kit {
     @objc("setActivationPolicy:") fn set_policy(app: Obj, policy: i64) -> bool
     @objc("setDelegate:") fn set_delegate(o: Obj, delegate: Obj)
     @objc("run") fn run(app: Obj)
+    @objc("performSelector:withObject:afterDelay:") fn later(o: Obj, action: Sel, arg: Option<Obj>, seconds: f64)
     @objc("standardUserDefaults") fn standard_defaults(c: Class) -> Obj
     @objc("integerForKey:") fn get_int(defaults: Obj, key: Obj) -> i64
     @objc("setInteger:forKey:") fn set_int(defaults: Obj, value: i64, key: Obj)
@@ -97,6 +98,7 @@ pub extern service Kit {
     // Our own callbacks, by address
     @c_symbol("matteframe_launched") fn launched_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_picked") fn picked_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
+    @c_symbol("matteframe_refresh") fn refresh_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_menu_opening") fn menu_opening_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
 }
 

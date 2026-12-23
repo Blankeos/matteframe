@@ -48,6 +48,7 @@ Package {
             "objectAtIndex:",
             "orderFrontRegardless",
             "orderOut:",
+            "performSelector:withObject:afterDelay:",
             "release",
             "removeAllItems",
             "run",
