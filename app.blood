@@ -1,11 +1,23 @@
 /// The app's life: what happens at launch, on a menu pick, on the hotkey and when screens change.
 namespace matteframe
 
+@c_fn("matteframe_launched")
+pub fn launched(this: std.ffi.Ptr<u8>, cmd: Sel, note: Option<Obj>) {
+    provide { Kit } {
+        show()
+    }
+}
+
 /// Builds the controller class and runs the app until it quits.
 pub fn run() -> bool needs { Kit } {
     let me = app()
     // Accessory: no Dock icon, never takes focus from the app being recorded.
     let _ = Kit.set_policy(me, 1)
+    let c = Kit.subclass(Kit.object(), c"MatteframeController", 0u64)
+    let ok = Kit.add_action(c, Kit.sel(c"applicationDidFinishLaunching:"), Kit.launched_ptr(), c"v@:@")
+    if !ok { return false }
+    Kit.register_class(c)
+    Kit.set_delegate(me, Kit.new(c))
     Kit.run(me)
     true
 }
