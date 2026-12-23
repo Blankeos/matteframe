@@ -36,7 +36,7 @@ macOS asks again after each update. If you would rather not allow it, [build it 
 
 The crop stays right until you change the position, the shape or your display's resolution.
 
-<img src="assets/menu.png" width="372" alt="The Matteframe menu, with position, shape, dimming and the OBS crop">
+<img src="assets/menu.png" width="360" alt="The Matteframe menu, with position, shape, dimming, the OBS crop and help">
 
 | | |
 |---|---|

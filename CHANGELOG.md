@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- **How to Use in OBS** in the menu opens the steps
+
 ## 0.1.0
 
 First release.
