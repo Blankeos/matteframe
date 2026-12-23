@@ -1,5 +1,8 @@
-/// The maths behind the guide: which part of a screen is 16:9. Nothing here
-/// touches the system, so all of it is unit tested. Lengths are whole points from the top left.
+/// The maths behind the guide: which part of a screen is 16:9, what lies around it, and the crop
+/// that leaves only that part in OBS. Nothing here touches the system, so all of it is unit tested.
+///
+/// Lengths are whole points with the origin at the screen's top left, except in `Crop`, which is in
+/// the physical pixels OBS captures.
 namespace matteframe
 
 @derive(Copy, Eq, Show) pub enum Shape { Wide, Tall }
@@ -11,6 +14,10 @@ pub struct Screen { w: i64, h: i64, top: i64, scale: i64 }
 
 @derive(Copy, Eq, Show)
 pub struct Rect { x: i64, y: i64, w: i64, h: i64 }
+
+/// What to type into OBS, and the size of the picture that is left.
+@derive(Copy, Eq, Show)
+pub struct Crop { left: i64, top: i64, right: i64, bottom: i64, w: i64, h: i64 }
 
 pub fn Rect.right(r: Rect) -> i64 { r.x + r.w }
 pub fn Rect.bottom(r: Rect) -> i64 { r.y + r.h }
@@ -41,4 +48,16 @@ pub fn fit(s: Screen, shape: Shape, place: Place) -> Rect {
         .Bottom => s.top + spare
     }
     Rect { x: (s.w - w) / 2, y, w, h }
+}
+
+/// The OBS crop that leaves exactly `r`.
+pub fn crop(s: Screen, r: Rect) -> Crop {
+    Crop {
+        left: r.x * s.scale,
+        top: r.y * s.scale,
+        right: (s.w - r.right()) * s.scale,
+        bottom: (s.h - r.bottom()) * s.scale,
+        w: r.w * s.scale,
+        h: r.h * s.scale,
+    }
 }
