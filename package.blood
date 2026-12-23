@@ -1,4 +1,4 @@
-/// Matteframe: a 16:9 guide for screen recording on a Mac.
+/// Matteframe: an exact 16:9, vertical or square guide for screen recording on a Mac.
 Package {
     name: "matteframe"
     version: "0.1.1"
@@ -92,6 +92,7 @@ Package {
             "setOpaque:",
             "setState:",
             "setString:forType:",
+            "setSubmenu:",
             "setTag:",
             "setTarget:",
             "sharedApplication",

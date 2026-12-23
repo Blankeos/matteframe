@@ -103,6 +103,7 @@ pub extern service Kit {
     @objc("setAutoenablesItems:") fn set_auto_enables(menu: Obj, on: bool)
     @objc("removeAllItems") fn clear_menu(menu: Obj)
     @objc("addItem:") fn add_item(menu: Obj, item: Obj)
+    @objc("setSubmenu:") fn set_submenu(item: Obj, menu: Obj)
     @objc("separatorItem") fn separator(c: Class) -> Obj
     @objc("sectionHeaderWithTitle:") fn header(c: Class, title: Obj) -> Obj
     @objc("initWithTitle:action:keyEquivalent:") fn init_item(item: Obj, title: Obj, action: Option<Sel>, key: Obj) -> Obj
