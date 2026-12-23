@@ -16,6 +16,10 @@ bundle:
 icon:
     scripts/icon.sh
 
-[doc('Tag the version in package.blood and publish it')]
-release:
-    scripts/release.sh
+[doc('Bump the version, tag it and release (patch, minor or major)')]
+tag bump="":
+    scripts/tag_and_release.sh {{ bump }}
+
+[doc('Publish the current tag from this Mac, when GitHub has no Mac runner free')]
+publish:
+    scripts/publish.sh
