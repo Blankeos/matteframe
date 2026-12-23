@@ -77,6 +77,14 @@ pub fn picked(this: std.ffi.Ptr<u8>, cmd: Sel, item: Option<Obj>) {
     }
 }
 
+/// Opening the app again while it runs. It has no Dock icon, so this is the way back to the menu
+/// when the notch hides the menu bar item.
+@c_fn("matteframe_reopened")
+pub fn reopened(this: std.ffi.Ptr<u8>, cmd: Sel, sender: Obj, has_windows: u8) -> u8 {
+    provide { Kit } { open_menu_at_pointer() }
+    0u8
+}
+
 @c_fn("matteframe_hotkey")
 pub fn hotkey(call: Option<std.ffi.Ptr<u8>>, event: Option<std.ffi.Ptr<u8>>, user: Option<std.ffi.Ptr<u8>>) -> i32 {
     provide { Kit } { toggle() }
@@ -93,6 +101,7 @@ pub fn run() -> bool needs { Kit } {
         && Kit.add_action(c, Kit.sel(c"refresh:"), Kit.refresh_ptr(), c"v@:@")
         && Kit.add_action(c, Kit.sel(c"picked:"), Kit.picked_ptr(), c"v@:@")
         && Kit.add_action(c, Kit.sel(c"menuNeedsUpdate:"), Kit.menu_opening_ptr(), c"v@:@")
+        && Kit.add_reopen(c, Kit.sel(c"applicationShouldHandleReopen:hasVisibleWindows:"), Kit.reopened_ptr(), c"B@:@B")
     if !ok { return false }
     Kit.register_class(c)
     Kit.set_delegate(me, Kit.new(c))

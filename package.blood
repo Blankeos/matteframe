@@ -63,6 +63,7 @@ Package {
             "orderFrontRegardless",
             "orderOut:",
             "performSelector:withObject:afterDelay:",
+            "popUpMenuPositioningItem:atLocation:inView:",
             "release",
             "removeAllItems",
             "run",

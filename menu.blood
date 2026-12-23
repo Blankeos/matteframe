@@ -8,6 +8,7 @@ pub const SHAPE: i64 = 20
 pub const DIM: i64 = 30
 
 priv fn item_key() -> Sel needs { Kit } { Kit.sel(c"matteframeStatusItem") }
+priv fn menu_key() -> Sel needs { Kit } { Kit.sel(c"matteframeMenu") }
 
 pub fn install_menu(controller: Obj) needs { Kit } {
     let menu = Kit.new(Kit.menu())
@@ -16,6 +17,7 @@ pub fn install_menu(controller: Obj) needs { Kit } {
     let item = Kit.status_item(Kit.system_bar(Kit.status_bar()), -2.0)
     Kit.set_menu(item, menu)
     keep(app(), item_key(), .Some(item))
+    keep(app(), menu_key(), .Some(menu))
     Kit.release(menu)
 }
 
@@ -26,6 +28,14 @@ pub fn set_icon(name: str) needs { Kit } {
 }
 
 pub fn refresh_icon() needs { Kit } { set_icon(if is_shown() { "rectangle.inset.filled" } else { "rectangle" }) }
+
+/// Opens the menu at the pointer, for when the menu bar is too full to show the item.
+pub fn open_menu_at_pointer() needs { Kit } {
+    if Kit.attached(app(), menu_key()) is .Some(menu) {
+        let at = Kit.mouse(Kit.event())
+        let _ = Kit.pop_up(menu, .None, move at, .None)
+    }
+}
 
 priv fn add(menu: Obj, controller: Obj, title: str, tag: i64, on: bool) -> Obj needs { Kit } {
     let item = Kit.autorelease(Kit.init_item(Kit.alloc(Kit.menu_item()), text(title), .Some(Kit.sel(c"picked:")), text("")))

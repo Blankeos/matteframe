@@ -17,6 +17,7 @@ pub extern service Kit {
     fn sel(name: std.ffi.CStr) -> Sel = "sel_registerName"
     fn subclass(parent: Class, name: std.ffi.CStr, extra: u64) -> Class = "objc_allocateClassPair"
     fn add_action(c: Class, s: Sel, imp: std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>, types: std.ffi.CStr) -> bool = "class_addMethod"
+    fn add_reopen(c: Class, s: Sel, imp: std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Obj, u8) -> u8>, types: std.ffi.CStr) -> bool = "class_addMethod"
     fn register_class(c: Class) = "objc_registerClassPair"
     fn attach(o: Obj, key: Sel, value: Option<Obj>, policy: u64) = "objc_setAssociatedObject"
     fn attached(o: Obj, key: Sel) -> Option<Obj> = "objc_getAssociatedObject"
@@ -110,6 +111,7 @@ pub extern service Kit {
     @objc("setTag:") fn set_tag(item: Obj, tag: i64)
     @objc("tag") fn tag(item: Obj) -> i64
     @objc("setState:") fn set_state(item: Obj, state: i64)
+    @objc("popUpMenuPositioningItem:atLocation:inView:") fn pop_up(menu: Obj, item: Option<Obj>, move at: CgPoint, view_: Option<Obj>) -> bool
     @objc("generalPasteboard") fn general_pasteboard(c: Class) -> Obj
     @objc("clearContents") fn clear_pasteboard(p: Obj) -> i64
     @objc("setString:forType:") fn write_text(p: Obj, text: Obj, kind: Obj) -> bool
@@ -124,6 +126,7 @@ pub extern service Kit {
     @c_symbol("matteframe_picked") fn picked_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_refresh") fn refresh_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
     @c_symbol("matteframe_menu_opening") fn menu_opening_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Option<Obj>) -> ()>
+    @c_symbol("matteframe_reopened") fn reopened_ptr() -> std.ffi.CFn<fn(std.ffi.Ptr<u8>, Sel, Obj, u8) -> u8>
     @c_symbol("matteframe_hotkey") fn hotkey_ptr() -> std.ffi.CFn<fn(Option<std.ffi.Ptr<u8>>, Option<std.ffi.Ptr<u8>>, Option<std.ffi.Ptr<u8>>) -> i32>
 }
 
