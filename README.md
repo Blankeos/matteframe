@@ -1,8 +1,8 @@
 # Matteframe
 
-A simple 16:9 guide for screen recording on a Mac.
+A simple guide for recording your Mac's screen in exact 16:9, vertical, square and more.
 
-MacBook screens are taller than 16:9, so a full-screen recording gets black bars or loses its edges. Matteframe marks the part of your screen that is exactly 16:9. Line your windows up inside it, then crop OBS to match.
+MacBook screens are taller than 16:9, so a full-screen recording gets black bars or loses its edges. Matteframe marks the part of your screen that is exactly 16:9. Line your windows up inside it, then crop OBS to match. Recording for another format? Pick one of the other [shapes](#shapes).
 
 ![The 16:9 frame on a 14-inch MacBook Pro screen, with the rest dimmed](assets/screenshot.png)
 
@@ -32,11 +32,11 @@ macOS asks again after each update. If you would rather not allow it, [build it 
 
 1. Open Matteframe. Click its menu bar icon, then click the crop numbers to copy them.
 2. In OBS, add a **macOS Screen Capture** source for that display. Select it, press **⌘E** and type the numbers into **Crop**.
-3. Press **⌘F** to fit it to the canvas. Use a 16:9 canvas, such as 1920x1080.
+3. Press **⌘F** to fit it to the canvas. Use a canvas of the same [shape](#shapes), such as 1920x1080 for 16:9.
 
 The crop stays right until you change the position, the shape or your display's resolution.
 
-<img src="assets/menu.png" width="360" alt="The Matteframe menu, with position, shape, dimming, the OBS crop and help">
+<img src="assets/menu.png" width="428" alt="The Matteframe menu, with position, the list of shapes, dimming, the OBS crop and help">
 
 | | |
 |---|---|
@@ -45,9 +45,21 @@ The crop stays right until you change the position, the shape or your display's 
 | Can't find the icon | Open Matteframe again: the menu opens at the pointer |
 | Quit | **Quit Matteframe** in the menu |
 
+### Shapes
+
+| Shape | OBS canvas |
+|---|---|
+| 21:9 | 2520x1080 |
+| **16:9** (default) | 1920x1080 |
+| 16:10 | 1920x1200 |
+| 4:3 | 1440x1080 |
+| 1:1 | 1080x1080 |
+| 4:5 | 1080x1350 |
+| 9:16 | 1080x1920 |
+
 ### Good to know
 
-- The frame grows in whole 16x9 steps, so the ratio is exact and no edge lands on half a pixel. That can leave a few points free at the sides.
+- The frame grows in whole steps, such as 16x9, so the ratio is exact and no edge lands on half a pixel. That can leave a few points free at the sides.
 - On a screen that is already 16:9, the frame shrinks to leave out the menu bar. If your menu bar hides itself, it fills the screen.
 
 ## Build it yourself
