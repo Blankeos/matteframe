@@ -44,9 +44,21 @@ priv fn current_screen() -> Option<Obj> needs { Kit } {
     Kit.main_screen(Kit.screen())
 }
 
+/// `-simWidth 1512 -simHeight 982 -simTop 33 -simScale 2` pretends the lower left of the real
+/// screen is another Mac's, to see its layout without having one.
+priv fn simulated(real: CgRect) -> Option<Display> needs { Kit } {
+    let w = read_int("simWidth")
+    let h = read_int("simHeight")
+    if w <= 0 || h <= 0 { return .None }
+    let scale = read_int("simScale")
+    let screen = Screen { w, h, top: read_int("simTop"), scale: if scale > 0 { scale } else { 1 } }
+    .Some(Display { x: real.x, top_y: real.y + h.to_f64(), screen })
+}
+
 pub fn current_display() -> Option<Display> needs { Kit } {
     let .Some(s) = current_screen() else { return .None }
     let f = Kit.frame(s)
+    if simulated(f) is .Some(d) { return .Some(d) }
     let v = Kit.visible_frame(s)
     let bar = f.y + f.h - (v.y + v.h)
     let notch = Kit.safe_area(s).top
