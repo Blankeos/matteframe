@@ -2,7 +2,7 @@
 Package {
     name: "matteframe"
     version: "0.1.1"
-    toolchain: "0.0.25"
+    toolchain: "0.0.26"
     entry: "matteframe.main"
     ffi: Ffi {
         // Our callbacks, then the C functions, classes and selectors bound in `appkit.blood`.
